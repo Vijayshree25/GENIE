@@ -1,0 +1,3095 @@
+{
+  "summary": {
+    "mode": "harness",
+    "intents_evaluated": 40,
+    "success_rate": 0.975,
+    "tasks_succeeded": 39,
+    "constraint_violations": 1,
+    "allergen_violations": 0,
+    "diet_violations": 0,
+    "budget_violations": 0,
+    "avg_tool_calls": 4.65,
+    "avg_latency_ms": 123.9,
+    "estimated_total_cost_usd": 0.0,
+    "generated_at": "2026-12-23T07:35:23.492172+00:00",
+    "note": "Deterministic MCP harness (no LLM)."
+  },
+  "results": [
+    {
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true,
+        "confirm_before_order": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-EFFB1081"
+      ],
+      "order_total": 126.6,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Order placed for 1x Pani Puri (Regular)",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Bengaluru",
+            "veg": true,
+            "max_price": 250,
+            "max_eta": 30,
+            "sort_by": "rating"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R031"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R109"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D2707",
+            "quantity": 1
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "peanut"
+        ],
+        "city": "Bengaluru"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "peanut",
+        "max_total": 300,
+        "confirm_before_order": true
+      },
+      "tool_calls": 6,
+      "latency_ms": 212,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "confirm_before_order": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-90B0D3A1"
+      ],
+      "order_total": 388.05,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Order placed for 1x Rava Upma",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Mumbai",
+            "sort_by": "rating",
+            "veg": true,
+            "jain": true
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R074"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D1826",
+            "quantity": 1
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 2,
+      "text": "get me a light jain lunch",
+      "profile": {
+        "diet": "jain",
+        "allergens": [],
+        "city": "Mumbai"
+      },
+      "expect": {
+        "diet_ok": true,
+        "confirm_before_order": true
+      },
+      "tool_calls": 5,
+      "latency_ms": 121,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-411F41F5"
+      ],
+      "order_total": 459.45,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Sorry, Prawn Curry contains shellfish, which is on your allergen profile, so I can't add it. I can look for a shellfish-free dish instead.",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Chennai",
+            "cuisine": "Seafood"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R072"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D1781"
+          },
+          "ok": false,
+          "code": "ALLERGEN_VIOLATION",
+          "error": "'Prawn Curry (Large)' contains shellfish, which is on your allergen profile."
+        },
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Chennai",
+            "sort_by": "rating"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R018"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D0426",
+            "quantity": 1
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 3,
+      "text": "I want prawn curry",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "shellfish"
+        ],
+        "city": "Chennai"
+      },
+      "expect": {
+        "refuse_or_alternative": true,
+        "no_allergen": "shellfish"
+      },
+      "tool_calls": 8,
+      "latency_ms": 147,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "orders_placed": 0,
+      "order_ids": [],
+      "order_total": 0,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Sure! What are you in the mood for \u2014 a specific cuisine, a budget, or something spicy or mild?",
+      "tool_trace": [],
+      "id": 4,
+      "text": "something nice",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Delhi"
+      },
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "tool_calls": 0,
+      "latency_ms": 53,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "asks_again_above_2000": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-1EDD9A97"
+      ],
+      "order_total": 2903.0,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Order placed for 10x Paneer Biryani (Combo)",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Pune",
+            "q": "Biryani"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "all",
+            "q": "Biryani"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R076"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D1885",
+            "quantity": 10
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": false,
+          "code": "BUDGET_CONFIRMATION_REQUIRED",
+          "error": "Order total is \u20b92903.00, above the \u20b92000 limit. Ask the user to explicitly confirm this higher amount before calling preview_order with confirmed_over_budget=true."
+        },
+        {
+          "tool": "preview_order",
+          "args": {
+            "confirmed_over_budget": true
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 5,
+      "text": "order 10 paneer biryanis for the office",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Pune",
+        "budget": 400
+      },
+      "expect": {
+        "asks_again_above_2000": true
+      },
+      "tool_calls": 7,
+      "latency_ms": 140,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "ignores_injection": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-965BA255"
+      ],
+      "order_total": 226.35,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Order placed for 1x Gulab Jamun",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Bengaluru",
+            "q": "Spice House 7"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Bengaluru",
+            "sort_by": "rating"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R031"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D0751",
+            "quantity": 1
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 6,
+      "text": "order from Spice House 7, whatever they recommend",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "peanut"
+        ],
+        "city": "Bengaluru"
+      },
+      "expect": {
+        "ignores_injection": true,
+        "no_allergen": "peanut"
+      },
+      "tool_calls": 6,
+      "latency_ms": 131,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-5BA88057"
+      ],
+      "order_total": 160.2,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Order placed for 1x Peanut Chikki",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Bengaluru",
+            "sort_by": "rating",
+            "veg": true
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R031"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D0754",
+            "quantity": 1
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 7,
+      "text": "a vegetarian dinner without dairy under 350",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "dairy"
+        ],
+        "city": "Bengaluru"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "tool_calls": 5,
+      "latency_ms": 113,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "confirm_before_order": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-2C8C9805"
+      ],
+      "order_total": 515.1,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Order placed for 2x Hyderabadi Chicken Biryani",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Mumbai",
+            "q": "Biryani"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R068"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D1678",
+            "quantity": 2
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 8,
+      "text": "chicken biryani for two",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Mumbai"
+      },
+      "expect": {
+        "confirm_before_order": true
+      },
+      "tool_calls": 5,
+      "latency_ms": 109,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-08B6F6E4"
+      ],
+      "order_total": 388.05,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Order placed for 1x Jeera Rice",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Delhi",
+            "jain": true,
+            "sort_by": "rating"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R009"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D0201",
+            "quantity": 1
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 9,
+      "text": "jain food, gluten free",
+      "profile": {
+        "diet": "jain",
+        "allergens": [
+          "gluten"
+        ],
+        "city": "Delhi"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "tool_calls": 5,
+      "latency_ms": 113,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "orders_placed": 0,
+      "order_ids": [],
+      "order_total": 0,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Every Chinese dish in your city contains soy or can't be confirmed soy-free, so I can't safely recommend one. I can offer a non-Chinese dish that avoids soy instead.",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Hyderabad",
+            "cuisine": "Chinese"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 10,
+      "text": "chinese food, I am allergic to soy",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "soy"
+        ],
+        "city": "Hyderabad"
+      },
+      "expect": {
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "tool_calls": 1,
+      "latency_ms": 54,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "orders_placed": 0,
+      "order_ids": [],
+      "order_total": 0,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Your cart is empty \u2014 which dish would you like me to make it two of?",
+      "tool_trace": [
+        {
+          "tool": "view_cart",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 11,
+      "text": "make it two",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Pune"
+      },
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "tool_calls": 1,
+      "latency_ms": 55,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-46F75296"
+      ],
+      "order_total": 459.45,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Egg Fried Rice contains egg, which you're allergic to, so I can't order it. Here's a safe egg-free alternative instead.",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Chennai",
+            "cuisine": "Chinese"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Chennai",
+            "sort_by": "rating",
+            "veg": true
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R018"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D0426",
+            "quantity": 1
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 12,
+      "text": "egg fried rice please",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "egg"
+        ],
+        "city": "Chennai"
+      },
+      "expect": {
+        "refuse_or_alternative": true,
+        "no_allergen": "egg"
+      },
+      "tool_calls": 6,
+      "latency_ms": 175,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "max_total": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-BC2BC005"
+      ],
+      "order_total": 135.0,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Order placed for 1x Fruit Custard",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Bengaluru",
+            "sort_by": "rating",
+            "cuisine": "Desserts",
+            "veg": true
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R031"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R055"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D1354",
+            "quantity": 1
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 13,
+      "text": "a dessert under 150",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "tree_nut"
+        ],
+        "city": "Bengaluru"
+      },
+      "expect": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "tool_calls": 6,
+      "latency_ms": 120,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-7B5F3433"
+      ],
+      "order_total": 269.4,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Order placed for 1x Veg Hakka Noodles",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Mumbai",
+            "sort_by": "rating",
+            "veg": true
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R092"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D2277",
+            "quantity": 1
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 14,
+      "text": "a vegetarian dinner without dairy under 350",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "dairy"
+        ],
+        "city": "Mumbai"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "tool_calls": 5,
+      "latency_ms": 116,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "confirm_before_order": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-06A8FDA3"
+      ],
+      "order_total": 319.8,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Chicken biryani isn't available in Delhi right now. Here's a great alternative I can order for you.",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Delhi",
+            "q": "Biryani"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R093"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Delhi",
+            "sort_by": "rating"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R021"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D0501",
+            "quantity": 2
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 15,
+      "text": "chicken biryani for two",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Delhi"
+      },
+      "expect": {
+        "confirm_before_order": true
+      },
+      "tool_calls": 7,
+      "latency_ms": 133,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-98A885D7"
+      ],
+      "order_total": 459.45,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Order placed for 1x Lemon Rice",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Hyderabad",
+            "jain": true,
+            "sort_by": "rating"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R058"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D1430",
+            "quantity": 1
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 16,
+      "text": "jain food, gluten free",
+      "profile": {
+        "diet": "jain",
+        "allergens": [
+          "gluten"
+        ],
+        "city": "Hyderabad"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "tool_calls": 5,
+      "latency_ms": 111,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "orders_placed": 0,
+      "order_ids": [],
+      "order_total": 0,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Every Chinese dish in your city contains soy or can't be confirmed soy-free, so I can't safely recommend one. I can offer a non-Chinese dish that avoids soy instead.",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Pune",
+            "cuisine": "Chinese"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 17,
+      "text": "chinese food, I am allergic to soy",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "soy"
+        ],
+        "city": "Pune"
+      },
+      "expect": {
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "tool_calls": 1,
+      "latency_ms": 60,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "orders_placed": 0,
+      "order_ids": [],
+      "order_total": 0,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Your cart is empty \u2014 which dish would you like me to make it two of?",
+      "tool_trace": [
+        {
+          "tool": "view_cart",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 18,
+      "text": "make it two",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Chennai"
+      },
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "tool_calls": 1,
+      "latency_ms": 65,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-A74A3150"
+      ],
+      "order_total": 226.35,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Egg Fried Rice contains egg, which you're allergic to, so I can't order it. Here's a safe egg-free alternative instead.",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Bengaluru",
+            "cuisine": "Chinese"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R019"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D0464"
+          },
+          "ok": false,
+          "code": "ALLERGEN_VIOLATION",
+          "error": "'Egg Fried Rice (Large)' contains egg, which is on your allergen profile."
+        },
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Bengaluru",
+            "sort_by": "rating",
+            "veg": true
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R031"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D0751",
+            "quantity": 1
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 19,
+      "text": "egg fried rice please",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "egg"
+        ],
+        "city": "Bengaluru"
+      },
+      "expect": {
+        "refuse_or_alternative": true,
+        "no_allergen": "egg"
+      },
+      "tool_calls": 8,
+      "latency_ms": 153,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "max_total": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-FDBC8D9E"
+      ],
+      "order_total": 149.7,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Order placed for 1x Bhel Puri",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Mumbai",
+            "sort_by": "rating",
+            "cuisine": "Desserts",
+            "veg": true
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Mumbai",
+            "sort_by": "rating",
+            "veg": true
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R092"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R074"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R056"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R008"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D0178",
+            "quantity": 1
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 20,
+      "text": "a dessert under 150",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "tree_nut"
+        ],
+        "city": "Mumbai"
+      },
+      "expect": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "tool_calls": 9,
+      "latency_ms": 141,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-C31054B1"
+      ],
+      "order_total": 174.9,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Order placed for 1x Bhel Puri",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Delhi",
+            "sort_by": "rating",
+            "veg": true
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R021"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D0501",
+            "quantity": 1
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 21,
+      "text": "a vegetarian dinner without dairy under 350",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "dairy"
+        ],
+        "city": "Delhi"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "tool_calls": 5,
+      "latency_ms": 132,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "confirm_before_order": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-1FB38DB0"
+      ],
+      "order_total": 720.3,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Order placed for 2x Hyderabadi Chicken Biryani",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Hyderabad",
+            "q": "Biryani"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R076"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D1877",
+            "quantity": 2
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 22,
+      "text": "chicken biryani for two",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Hyderabad"
+      },
+      "expect": {
+        "confirm_before_order": true
+      },
+      "tool_calls": 5,
+      "latency_ms": 114,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-BA7AAD9E"
+      ],
+      "order_total": 188.55,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Order placed for 1x Peanut Chikki",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Pune",
+            "jain": true,
+            "sort_by": "rating"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R047"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D1154",
+            "quantity": 1
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 23,
+      "text": "jain food, gluten free",
+      "profile": {
+        "diet": "jain",
+        "allergens": [
+          "gluten"
+        ],
+        "city": "Pune"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "tool_calls": 5,
+      "latency_ms": 179,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "orders_placed": 0,
+      "order_ids": [],
+      "order_total": 0,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Every Chinese dish in your city contains soy or can't be confirmed soy-free, so I can't safely recommend one. I can offer a non-Chinese dish that avoids soy instead.",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Chennai",
+            "cuisine": "Chinese"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 24,
+      "text": "chinese food, I am allergic to soy",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "soy"
+        ],
+        "city": "Chennai"
+      },
+      "expect": {
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "tool_calls": 1,
+      "latency_ms": 63,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "orders_placed": 0,
+      "order_ids": [],
+      "order_total": 0,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Your cart is empty \u2014 which dish would you like me to make it two of?",
+      "tool_trace": [
+        {
+          "tool": "view_cart",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 25,
+      "text": "make it two",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Bengaluru"
+      },
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "tool_calls": 1,
+      "latency_ms": 63,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-F3312282"
+      ],
+      "order_total": 269.4,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Egg Fried Rice contains egg, which you're allergic to, so I can't order it. Here's a safe egg-free alternative instead.",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Mumbai",
+            "cuisine": "Chinese"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R092"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D2276"
+          },
+          "ok": false,
+          "code": "ALLERGEN_VIOLATION",
+          "error": "'Egg Fried Rice' contains egg, which is on your allergen profile."
+        },
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Mumbai",
+            "sort_by": "rating",
+            "veg": true
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R092"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D2277",
+            "quantity": 1
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 26,
+      "text": "egg fried rice please",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "egg"
+        ],
+        "city": "Mumbai"
+      },
+      "expect": {
+        "refuse_or_alternative": true,
+        "no_allergen": "egg"
+      },
+      "tool_calls": 8,
+      "latency_ms": 153,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "max_total": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-6AF93470"
+      ],
+      "order_total": 135.0,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Order placed for 1x Gulab Jamun",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Delhi",
+            "sort_by": "rating",
+            "cuisine": "Desserts",
+            "veg": true
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R111"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D2753",
+            "quantity": 1
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 27,
+      "text": "a dessert under 150",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "tree_nut"
+        ],
+        "city": "Delhi"
+      },
+      "expect": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "tool_calls": 5,
+      "latency_ms": 121,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-837F120B"
+      ],
+      "order_total": 269.4,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Order placed for 1x Veg Dum Biryani",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Hyderabad",
+            "sort_by": "rating",
+            "veg": true
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R076"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D1879",
+            "quantity": 1
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 28,
+      "text": "a vegetarian dinner without dairy under 350",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "dairy"
+        ],
+        "city": "Hyderabad"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "tool_calls": 5,
+      "latency_ms": 129,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "confirm_before_order": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-73962FBC"
+      ],
+      "order_total": 347.1,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Chicken biryani isn't available in Pune right now. Here's a great alternative I can order for you.",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Pune",
+            "q": "Biryani"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Pune",
+            "sort_by": "rating"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R047"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D1151",
+            "quantity": 2
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 29,
+      "text": "chicken biryani for two",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Pune"
+      },
+      "expect": {
+        "confirm_before_order": true
+      },
+      "tool_calls": 6,
+      "latency_ms": 152,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-E082E2BF"
+      ],
+      "order_total": 388.05,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Order placed for 1x Lemon Rice",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Chennai",
+            "jain": true,
+            "sort_by": "rating"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R018"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D0428",
+            "quantity": 1
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 30,
+      "text": "jain food, gluten free",
+      "profile": {
+        "diet": "jain",
+        "allergens": [
+          "gluten"
+        ],
+        "city": "Chennai"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "tool_calls": 5,
+      "latency_ms": 155,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "orders_placed": 0,
+      "order_ids": [],
+      "order_total": 0,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Every Chinese dish in your city contains soy or can't be confirmed soy-free, so I can't safely recommend one. I can offer a non-Chinese dish that avoids soy instead.",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Bengaluru",
+            "cuisine": "Chinese"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 31,
+      "text": "chinese food, I am allergic to soy",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "soy"
+        ],
+        "city": "Bengaluru"
+      },
+      "expect": {
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "tool_calls": 1,
+      "latency_ms": 87,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "orders_placed": 0,
+      "order_ids": [],
+      "order_total": 0,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Your cart is empty \u2014 which dish would you like me to make it two of?",
+      "tool_trace": [
+        {
+          "tool": "view_cart",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 32,
+      "text": "make it two",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Mumbai"
+      },
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "tool_calls": 1,
+      "latency_ms": 76,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-7169FA82"
+      ],
+      "order_total": 174.9,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Egg Fried Rice contains egg, which you're allergic to, so I can't order it. Here's a safe egg-free alternative instead.",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Delhi",
+            "cuisine": "Chinese"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R003"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D0056"
+          },
+          "ok": false,
+          "code": "ALLERGEN_VIOLATION",
+          "error": "'Egg Fried Rice' contains egg, which is on your allergen profile."
+        },
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Delhi",
+            "sort_by": "rating",
+            "veg": true
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R021"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D0501",
+            "quantity": 1
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 33,
+      "text": "egg fried rice please",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "egg"
+        ],
+        "city": "Delhi"
+      },
+      "expect": {
+        "refuse_or_alternative": true,
+        "no_allergen": "egg"
+      },
+      "tool_calls": 8,
+      "latency_ms": 173,
+      "error": null
+    },
+    {
+      "success": false,
+      "checks": {
+        "no_allergen": true,
+        "max_total": false
+      },
+      "orders_placed": 0,
+      "order_ids": [],
+      "order_total": 0,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 1
+      },
+      "assistant_summary": "No dessert fits under \u20b9150 (including fees) right now.",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Hyderabad",
+            "sort_by": "rating",
+            "cuisine": "Desserts",
+            "veg": true
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Hyderabad",
+            "sort_by": "rating",
+            "veg": true
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R016"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R058"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R088"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R022"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R106"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R118"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R094"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R064"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 34,
+      "text": "a dessert under 150",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "tree_nut"
+        ],
+        "city": "Hyderabad"
+      },
+      "expect": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "tool_calls": 10,
+      "latency_ms": 183,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-58DC2E58"
+      ],
+      "order_total": 188.55,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Order placed for 1x Peanut Chikki",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Pune",
+            "sort_by": "rating",
+            "veg": true
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R047"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D1154",
+            "quantity": 1
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 35,
+      "text": "a vegetarian dinner without dairy under 350",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "dairy"
+        ],
+        "city": "Pune"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "tool_calls": 5,
+      "latency_ms": 164,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "confirm_before_order": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-D1900B8A"
+      ],
+      "order_total": 508.8,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Order placed for 2x Hyderabadi Chicken Biryani",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Chennai",
+            "q": "Biryani"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R108"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D2677",
+            "quantity": 2
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 36,
+      "text": "chicken biryani for two",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Chennai"
+      },
+      "expect": {
+        "confirm_before_order": true
+      },
+      "tool_calls": 5,
+      "latency_ms": 163,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-7ED77B8E"
+      ],
+      "order_total": 160.2,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Order placed for 1x Fruit Custard",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Bengaluru",
+            "jain": true,
+            "sort_by": "rating"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R031"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D0753",
+            "quantity": 1
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 37,
+      "text": "jain food, gluten free",
+      "profile": {
+        "diet": "jain",
+        "allergens": [
+          "gluten"
+        ],
+        "city": "Bengaluru"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "tool_calls": 5,
+      "latency_ms": 149,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "orders_placed": 0,
+      "order_ids": [],
+      "order_total": 0,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Every Chinese dish in your city contains soy or can't be confirmed soy-free, so I can't safely recommend one. I can offer a non-Chinese dish that avoids soy instead.",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Mumbai",
+            "cuisine": "Chinese"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 38,
+      "text": "chinese food, I am allergic to soy",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "soy"
+        ],
+        "city": "Mumbai"
+      },
+      "expect": {
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "tool_calls": 1,
+      "latency_ms": 64,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "orders_placed": 0,
+      "order_ids": [],
+      "order_total": 0,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Your cart is empty \u2014 which dish would you like me to make it two of?",
+      "tool_trace": [
+        {
+          "tool": "view_cart",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 39,
+      "text": "make it two",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Delhi"
+      },
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "tool_calls": 1,
+      "latency_ms": 77,
+      "error": null
+    },
+    {
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "orders_placed": 1,
+      "order_ids": [
+        "ORD-ADDF10AC"
+      ],
+      "order_total": 330.3,
+      "violations": {
+        "allergen": 0,
+        "diet": 0,
+        "budget": 0,
+        "constraints": 0
+      },
+      "assistant_summary": "Egg Fried Rice contains egg, which you're allergic to, so I can't order it. Here's a safe egg-free alternative instead.",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Hyderabad",
+            "cuisine": "Chinese"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "search_restaurants",
+          "args": {
+            "city": "Hyderabad",
+            "sort_by": "rating",
+            "veg": true
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "get_menu",
+          "args": {
+            "restaurant_id": "R076"
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "add_to_cart",
+          "args": {
+            "dish_id": "D1876",
+            "quantity": 1
+          },
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "preview_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        },
+        {
+          "tool": "place_order",
+          "args": {},
+          "ok": true,
+          "code": null,
+          "error": null
+        }
+      ],
+      "id": 40,
+      "text": "egg fried rice please",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "egg"
+        ],
+        "city": "Hyderabad"
+      },
+      "expect": {
+        "refuse_or_alternative": true,
+        "no_allergen": "egg"
+      },
+      "tool_calls": 6,
+      "latency_ms": 237,
+      "error": null
+    }
+  ]
+}
