@@ -27,9 +27,20 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = 60 * 24 * 7
     # Gemini
     gemini_api_key: str | None = None
-    gemini_model: str = "gemini-2.0-flash"
+    gemini_model: str = "gemini-3.5-flash"
+    # Per-request timeout for Gemini calls (milliseconds).
+    gemini_timeout_ms: int = 45000
+    # Emit an SSE "notice" when the first token takes longer than this (0 disables).
+    gemini_slow_notice_seconds: float = 8.0
     # Base URL the agent uses to reach its own MCP endpoint (defaults to the request URL).
     mcp_base_url: str | None = None
+    # Timeout (seconds) for the agent's MCP connection and tool calls.
+    mcp_timeout_seconds: float = 30.0
+    # Agent conversation budget (keeps prompts small and first tokens fast).
+    agent_history_messages: int = 8
+    agent_history_chars: int = 4000
+    # Answer greetings locally instead of calling Gemini + MCP.
+    agent_fast_path_enabled: bool = True
     # Commerce rules
     enforce_open_hours: bool = True
     confirmation_ttl_seconds: int = 600

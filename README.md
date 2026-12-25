@@ -163,7 +163,7 @@ See [.env.example](.env.example). Summary:
 | `JWT_SECRET` | yes (prod) | dev-only value | HS256 signing key — set a long random value |
 | `JWT_EXPIRE_MINUTES` | no | `10080` | Token lifetime |
 | `GEMINI_API_KEY` | for AI agent | *(empty)* | Gemini API key (https://aistudio.google.com/apikey) |
-| `GEMINI_MODEL` | no | `gemini-2.0-flash` | Gemini model name |
+| `GEMINI_MODEL` | no | `gemini-3.5-flash` | Gemini model name |
 | `MCP_BASE_URL` | prod | request URL | Public backend URL the agent uses to reach `/mcp` |
 | `ENFORCE_OPEN_HOURS` | no | `true` | Enforce operating hours in IST |
 | `CONFIRMATION_TTL_SECONDS` | no | `600` | Confirmation ID lifetime |

@@ -127,6 +127,24 @@ export interface ChatMessage {
   order?: Order | null;
   confirmation?: Confirmation | null;
   error?: string | null;
+  notice?: string | null;
+  latency?: StreamTiming | null;
+}
+
+export interface StreamTiming {
+  /** fetch() -> response headers received */
+  requestMs?: number;
+  /** fetch() -> first SSE event of any kind */
+  firstEventMs?: number;
+  /** fetch() -> first streamed character of the answer */
+  firstTokenMs?: number | null;
+  /** fetch() -> `done` event */
+  doneMs?: number | null;
+  /** fetch() -> stream closed */
+  totalMs?: number;
+  events?: number;
+  /** Server-side breakdown (ms) sent in the `done`/`error` event. */
+  server?: Record<string, number> | null;
 }
 
 export interface Conversation {
@@ -229,6 +247,49 @@ function parseSseBlock(block: string): { event: string; data: unknown } | null {
   }
 }
 
+export const HISTORY_WINDOW = 8;
+export const HISTORY_CHAR_BUDGET = 4000;
+
+/**
+ * Trim conversation history before it goes over the wire.
+ *
+ * The server trims again, but sending less keeps the request small and the
+ * prompt cheap. Newest turns win; consecutive same-role turns are merged.
+ */
+export function trimHistory(
+  messages: { role: "user" | "assistant"; content: string }[],
+  window = HISTORY_WINDOW,
+  charBudget = HISTORY_CHAR_BUDGET,
+): { role: "user" | "assistant"; content: string }[] {
+  const kept: { role: "user" | "assistant"; content: string }[] = [];
+  let used = 0;
+  for (let i = messages.length - 1; i >= 0 && kept.length < window; i--) {
+    const text = (messages[i].content || "").trim();
+    if (!text) continue;
+    if (kept.length && used + text.length > charBudget) break;
+    kept.push({ role: messages[i].role, content: text.slice(0, charBudget) });
+    used += text.length;
+  }
+  kept.reverse();
+  const merged: { role: "user" | "assistant"; content: string }[] = [];
+  for (const item of kept) {
+    const last = merged[merged.length - 1];
+    if (last && last.role === item.role) last.content += `\n${item.content}`;
+    else merged.push({ ...item });
+  }
+  return merged;
+}
+
+/** Human-readable latency line, e.g. "1.4s · first token 0.4s". */
+export function formatLatency(t: StreamTiming | null | undefined): string | null {
+  if (!t) return null;
+  const total = t.doneMs ?? t.totalMs;
+  if (total == null) return null;
+  const fmt = (ms: number) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)}s` : `${Math.round(ms)}ms`);
+  const first = t.firstTokenMs;
+  return first != null && first < total ? `${fmt(total)} · first token ${fmt(first)}` : fmt(total);
+}
+
 export async function streamChat(params: {
   message: string;
   history: { role: "user" | "assistant"; content: string }[];
@@ -236,8 +297,15 @@ export async function streamChat(params: {
   confirmOrder?: boolean;
   token: string;
   onEvent: (event: string, data: Record<string, unknown>) => void;
+  onTiming?: (timing: StreamTiming) => void;
   signal?: AbortSignal;
 }): Promise<void> {
+  const timing: StreamTiming = { events: 0 };
+  const started =
+    typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+  const now = () =>
+    (typeof performance !== "undefined" && performance.now ? performance.now() : Date.now()) - started;
+
   let res: Response;
   try {
     res = await fetch(`${API_BASE}/api/agent/chat`, {
@@ -248,7 +316,7 @@ export async function streamChat(params: {
       },
       body: JSON.stringify({
         message: params.message,
-        history: params.history,
+        history: trimHistory(params.history),
         confirmation_id: params.confirmationId ?? null,
         confirm_order: params.confirmOrder ?? false,
       }),
@@ -257,6 +325,7 @@ export async function streamChat(params: {
   } catch {
     throw new ApiError("Cannot reach the Twiggy server. Is the backend running?", 0, "NETWORK");
   }
+  timing.requestMs = Math.round(now());
   if (!res.ok || !res.body) {
     const data = await res.json().catch(() => ({}));
     const detail = (data as { detail?: { message?: string; code?: string } | string }).detail;
@@ -264,25 +333,46 @@ export async function streamChat(params: {
     if (detail && typeof detail === "object") throw new ApiError(detail.message || "Agent request failed", res.status, detail.code);
     throw new ApiError(`Agent request failed (${res.status})`, res.status);
   }
+
+  const handle = (event: string, data: Record<string, unknown>) => {
+    const at = now();
+    if (timing.firstEventMs == null) timing.firstEventMs = Math.round(at);
+    timing.events = (timing.events || 0) + 1;
+    if (event === "token" && timing.firstTokenMs == null) {
+      timing.firstTokenMs = Math.round(at);
+    }
+    if (event === "done") timing.doneMs = Math.round(at);
+    const serverTimings = data.timings;
+    if (serverTimings && typeof serverTimings === "object") {
+      timing.server = serverTimings as Record<string, number>;
+    }
+    params.onEvent(event, data);
+  };
+
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    let index = buffer.indexOf("\n\n");
-    while (index !== -1) {
-      const block = buffer.slice(0, index);
-      buffer = buffer.slice(index + 2);
-      const parsed = parseSseBlock(block);
-      if (parsed) params.onEvent(parsed.event, parsed.data as Record<string, unknown>);
-      index = buffer.indexOf("\n\n");
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let index = buffer.indexOf("\n\n");
+      while (index !== -1) {
+        const block = buffer.slice(0, index);
+        buffer = buffer.slice(index + 2);
+        const parsed = parseSseBlock(block);
+        if (parsed) handle(parsed.event, parsed.data as Record<string, unknown>);
+        index = buffer.indexOf("\n\n");
+      }
     }
-  }
-  if (buffer.trim()) {
-    const parsed = parseSseBlock(buffer);
-    if (parsed) params.onEvent(parsed.event, parsed.data as Record<string, unknown>);
+    if (buffer.trim()) {
+      const parsed = parseSseBlock(buffer);
+      if (parsed) handle(parsed.event, parsed.data as Record<string, unknown>);
+    }
+  } finally {
+    timing.totalMs = Math.round(now());
+    params.onTiming?.(timing);
   }
 }
 

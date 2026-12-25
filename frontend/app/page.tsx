@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -31,10 +31,11 @@ import type {
   Dish,
   Order,
   Restaurant,
+  StreamTiming,
   ToolTrace,
   User,
 } from "@/lib/api";
-import { ApiError, api, auth, money, streamChat } from "@/lib/api";
+import { ApiError, api, auth, formatLatency, money, streamChat } from "@/lib/api";
 
 const SUGGESTIONS = [
   "Order something spicy under ₹300 that arrives in 30 minutes, no peanuts, I'm vegetarian.",
@@ -85,6 +86,10 @@ export default function HomePage() {
   const abortRef = useRef<AbortController | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const initialized = useRef(false);
+  // Token coalescing: streamed text is buffered and applied at most once per frame.
+  const pendingTokenRef = useRef<{ id: string; text: string } | null>(null);
+  const flushHandleRef = useRef<number | null>(null);
+  const lastScrollRef = useRef(0);
 
   const refreshCart = useCallback(async () => {
     try {
@@ -134,38 +139,80 @@ export default function HomePage() {
   }, [router, refreshCart]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    // Throttle autoscroll: smooth scrolling on every token is a main-thread sink.
+    const now = Date.now();
+    if (streaming && now - lastScrollRef.current < 200) return;
+    lastScrollRef.current = now;
+    bottomRef.current?.scrollIntoView({ behavior: streaming ? "auto" : "smooth", block: "end" });
   }, [messages, streaming]);
 
-  // Persist the active conversation locally.
+  // Persist the active conversation locally, debounced while tokens stream in.
   useEffect(() => {
     if (!activeId || !initialized.current) return;
-    setConversations((prev) => {
-      const title =
-        prev.find((c) => c.id === activeId)?.title ||
-        messages.find((m) => m.role === "user")?.content.slice(0, 48) ||
-        "New conversation";
-      const next = prev.some((c) => c.id === activeId)
-        ? prev.map((c) => (c.id === activeId ? { ...c, messages, title, updatedAt: Date.now() } : c))
-        : [{ id: activeId, title, messages, updatedAt: Date.now() }, ...prev];
-      try {
-        window.localStorage.setItem(CONV_KEY, JSON.stringify(next.slice(0, 30)));
-      } catch {
-        /* storage may be full or unavailable */
-      }
-      return next;
-    });
+    const handle = window.setTimeout(() => {
+      setConversations((prev) => {
+        const title =
+          prev.find((c) => c.id === activeId)?.title ||
+          messages.find((m) => m.role === "user")?.content.slice(0, 48) ||
+          "New conversation";
+        const next = prev.some((c) => c.id === activeId)
+          ? prev.map((c) => (c.id === activeId ? { ...c, messages, title, updatedAt: Date.now() } : c))
+          : [{ id: activeId, title, messages, updatedAt: Date.now() }, ...prev];
+        try {
+          window.localStorage.setItem(CONV_KEY, JSON.stringify(next.slice(0, 30)));
+        } catch {
+          /* storage may be full or unavailable */
+        }
+        return next;
+      });
+    }, 400);
+    return () => window.clearTimeout(handle);
   }, [messages, activeId]);
 
   const updateAssistant = useCallback((id: string, updater: (m: ChatMessage) => ChatMessage) => {
     setMessages((prev) => prev.map((m) => (m.id === id ? updater(m) : m)));
   }, []);
 
+  /** Apply buffered streamed text in a single state update. */
+  const flushTokens = useCallback(() => {
+    if (flushHandleRef.current != null) {
+      cancelAnimationFrame(flushHandleRef.current);
+      flushHandleRef.current = null;
+    }
+    const pending = pendingTokenRef.current;
+    pendingTokenRef.current = null;
+    if (!pending || !pending.text) return;
+    updateAssistant(pending.id, (m) => ({ ...m, content: m.content + pending.text }));
+  }, [updateAssistant]);
+
+  const queueToken = useCallback(
+    (id: string, text: string) => {
+      const pending = pendingTokenRef.current;
+      if (pending && pending.id === id) pending.text += text;
+      else {
+        flushTokens();
+        pendingTokenRef.current = { id, text };
+      }
+      if (flushHandleRef.current == null) {
+        flushHandleRef.current = requestAnimationFrame(() => {
+          flushHandleRef.current = null;
+          flushTokens();
+        });
+      }
+    },
+    [flushTokens],
+  );
+
   const handleEvent = useCallback(
     (assistantId: string, event: string, data: Record<string, unknown>) => {
       if (event === "token") {
-        const text = String(data.text ?? "");
-        updateAssistant(assistantId, (m) => ({ ...m, content: m.content + text }));
+        queueToken(assistantId, String(data.text ?? ""));
+        return;
+      }
+      // Any non-token event must see the text that arrived before it.
+      flushTokens();
+      if (event === "notice") {
+        updateAssistant(assistantId, (m) => ({ ...m, notice: String(data.message || "") }));
       } else if (event === "trace") {
         updateAssistant(assistantId, (m) => {
           const traces: ToolTrace[] = [...(m.traces || [])];
@@ -203,7 +250,7 @@ export default function HomePage() {
         updateAssistant(assistantId, (m) => ({ ...m, error: text }));
       }
     },
-    [refreshCart, updateAssistant],
+    [flushTokens, queueToken, refreshCart, updateAssistant],
   );
 
   const send = useCallback(
@@ -231,7 +278,7 @@ export default function HomePage() {
 
       const controller = new AbortController();
       abortRef.current = controller;
-      let failure: string | null = null;
+      let completed = false;
       try {
         await streamChat({
           message: opts?.confirmOrder ? "Yes, I confirm. Please place my order now." : text,
@@ -240,9 +287,19 @@ export default function HomePage() {
           confirmOrder: Boolean(opts?.confirmOrder),
           token,
           signal: controller.signal,
-          onEvent: (event, data) => handleEvent(assistantMessage.id, event, data),
+          onEvent: (event, data) => {
+            if (event === "done") completed = true;
+            handleEvent(assistantMessage.id, event, data);
+          },
+          onTiming: (timing: StreamTiming) => {
+            updateAssistant(assistantMessage.id, (m) => ({ ...m, latency: timing }));
+            if (process.env.NODE_ENV !== "production") {
+              console.debug("[twiggy] chat latency", timing);
+            }
+          },
         });
       } catch (e) {
+        let failure: string;
         if (e instanceof DOMException && e.name === "AbortError") {
           failure = "Generation stopped.";
         } else if (e instanceof ApiError) {
@@ -252,12 +309,16 @@ export default function HomePage() {
         }
         updateAssistant(assistantMessage.id, (m) => ({ ...m, error: failure }));
       } finally {
+        // Always render whatever text we buffered before the stream ended.
+        flushTokens();
         setStreaming(false);
         abortRef.current = null;
-        refreshCart();
+        // Tool-driven cart changes arrive as `ui` events; only an interrupted
+        // stream can leave the panel stale, so avoid a request per message.
+        if (!completed) refreshCart();
       }
     },
-    [handleEvent, messages, refreshCart, streaming, token, updateAssistant],
+    [flushTokens, handleEvent, messages, refreshCart, streaming, token, updateAssistant],
   );
 
   function stop() {
@@ -521,7 +582,7 @@ export default function HomePage() {
   );
 }
 
-function MessageBubble({
+function MessageBubbleImpl({
   message,
   streaming,
   busyDish,
@@ -583,8 +644,30 @@ function MessageBubble({
           </div>
         )}
 
+        {message.notice && (
+          <p className="flex items-start gap-1.5 text-[11px] leading-snug text-amber-700">
+            <Loader2 size={11} className="mt-0.5 shrink-0 animate-spin" />
+            <span>{message.notice}</span>
+          </p>
+        )}
+
         {message.content && (
           <div className="whitespace-pre-wrap text-sm leading-relaxed text-ink/85">{message.content}</div>
+        )}
+
+        {message.latency && (
+          <p
+            className="text-[10px] text-ink/30"
+            title={
+              message.latency.server
+                ? Object.entries(message.latency.server)
+                    .map(([key, value]) => `${key}: ${value}ms`)
+                    .join("\n")
+                : undefined
+            }
+          >
+            {formatLatency(message.latency)}
+          </p>
         )}
 
         {waiting && (
@@ -665,14 +748,9 @@ function MessageBubble({
               <button onClick={() => onConfirm(message.confirmation as Confirmation)} disabled={streaming} className="btn-primary">
                 <CheckCircle2 size={15} /> Confirm &amp; place order
               </button>
-              <button
-                onClick={() => onConfirm(message.confirmation as Confirmation)}
-                disabled={streaming}
-                className="btn-secondary hidden"
-                aria-hidden
-              >
-                Confirm
-              </button>
+              <button onClick={() => onConfirm(message.confirmation as Confirmation)} disabled={streaming} className="btn-primary">
+  <CheckCircle2 size={15} /> Confirm &amp; place order
+</button>
             </div>
           </div>
         )}
@@ -712,3 +790,6 @@ function MessageBubble({
     </div>
   );
 }
+
+// Memoised so streamed tokens only re-render the assistant bubble that changed.
+const MessageBubble = memo(MessageBubbleImpl);

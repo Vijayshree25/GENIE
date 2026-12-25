@@ -34,6 +34,15 @@ async def lifespan(app: FastAPI):
     finally:
         db.close()
 
+    # Warm the Gemini client and MCP tool declarations so the first chat request
+    # does not pay for TLS/SSL context creation or tool discovery.
+    try:
+        from .agent import warm_up as warm_up_agent
+
+        await warm_up_agent()
+    except Exception:  # pragma: no cover - never block startup on warm-up
+        logger.warning("Agent warm-up failed", exc_info=True)
+
     simulator_task: asyncio.Task | None = None
     if settings.order_simulator_enabled:
         simulator_task = asyncio.create_task(run_simulator())

@@ -1,6 +1,7 @@
 """REST API (commerce + auth + profile + eval token + agent SSE)."""
 from __future__ import annotations
 
+import json
 import logging
 import secrets
 from typing import Any, Literal
@@ -312,6 +313,7 @@ def orders_cancel(order_id: str, user: User = Depends(get_current_user), db: Ses
 @router.post("/agent/chat")
 async def agent_chat(request: Request, body: ChatRequest, user: User = Depends(get_current_user), token: str = Depends(get_current_token)):
     from .agent import stream_agent_chat
+    from .latency import Timings
 
     if not settings.gemini_api_key:
         raise HTTPException(
@@ -324,20 +326,32 @@ async def agent_chat(request: Request, body: ChatRequest, user: User = Depends(g
     base_url = settings.mcp_base_url or str(request.base_url).rstrip("/")
 
     async def event_source():
+        timings = Timings()
         db = SessionLocal()
         try:
-            async for event in stream_agent_chat(db, user, token, body, base_url):
+            async for event in stream_agent_chat(db, user, token, body, base_url, timings):
                 yield event
         except Exception:  # surface errors to the client instead of swallowing them
             logger.exception("Agent stream failed")
-            yield 'event: error\ndata: {"message": "The agent encountered an unexpected error."}\n\n'
+            yield (
+                "event: error\ndata: "
+                + json.dumps({
+                    "message": "The agent encountered an unexpected error.",
+                    "timings": timings.snapshot(),
+                })
+                + "\n\n"
+            )
         finally:
             db.close()
 
     return StreamingResponse(
         event_source(),
         media_type="text/event-stream",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no", "Connection": "keep-alive"},
+        headers={
+            "Cache-Control": "no-cache, no-transform",
+            "X-Accel-Buffering": "no",
+            "Connection": "keep-alive",
+        },
     )
 
 
