@@ -777,7 +777,7 @@ function MessageBubbleImpl({
             <CircleAlert size={14} className="mt-0.5 shrink-0" />
             <div>
               <p>{message.error}</p>
-              {message.error.toLowerCase().includes("gemini") && (
+              {message.error.toLowerCase().includes("api key") && (
                 <p className="mt-1 text-[11px] text-red-600/80">
                   Add <code className="rounded bg-white/70 px-1">GEMINI_API_KEY</code> to the backend environment
                   (Settings → Project settings → Secrets in Freebuff) and restart the API server.
