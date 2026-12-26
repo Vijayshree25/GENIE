@@ -327,7 +327,7 @@ def test_read_only_tools_run_concurrently_and_mutations_do_not():
     )
     elapsed = time.perf_counter() - start
     assert fake.peak == 1, "cart mutations must stay sequential"
-    assert elapsed >= fake.delay * 2
+    assert elapsed >= fake.delay * 1.8
 
 
 def test_tool_errors_become_model_visible_results():

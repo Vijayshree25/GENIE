@@ -37,7 +37,26 @@ def verify_password(password: str, stored: str) -> bool:
         return False
 
 
+def generate_otp() -> str:
+    """Cryptographically secure 6-digit numeric OTP."""
+    return f"{secrets.randbelow(1_000_000):06d}"
+
+
+def hash_otp(otp: str) -> str:
+    """HMAC-SHA256 hash of an OTP; only the hash is stored in the database."""
+    key = settings.otp_hmac_secret or settings.jwt_secret
+    return hmac.new(key.encode(), otp.encode(), hashlib.sha256).hexdigest()
+
+
+def verify_otp_hash(otp: str, stored_hash: str | None) -> bool:
+    if not stored_hash:
+        return False
+    return hmac.compare_digest(hash_otp(otp), stored_hash)
+
+
 def create_access_token(user: User) -> str:
+    if not getattr(user, "is_verified", False):
+        raise ValueError("Cannot issue a token for an unverified user.")
     now = now_utc()
     payload = {
         "sub": str(user.id),
@@ -83,6 +102,14 @@ def get_current_user(request: Request, db: Session = Depends(get_db)) -> User:
     user = user_from_token(db, token)
     if user is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid or expired token")
+    if not user.is_verified:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            detail={
+                "code": "EMAIL_NOT_VERIFIED",
+                "message": "Please verify your email before accessing your account.",
+            },
+        )
     return user
 
 

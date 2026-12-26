@@ -47,6 +47,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [needsVerification, setNeedsVerification] = useState(false);
   const [loading, setLoading] = useState(false);
 
   function applyDemo() {
@@ -58,8 +59,9 @@ export default function LoginPage() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setNeedsVerification(false);
     if (!username.trim() || !password) {
-      setError("Please enter both your username and password.");
+      setError("Please enter your email/username and password.");
       return;
     }
     setLoading(true);
@@ -69,9 +71,11 @@ export default function LoginPage() {
         body: { username, password },
       });
       auth.save(data.token, data.user);
-      router.push("/");
+      router.push(data.user.onboarding_completed === false ? "/onboarding" : "/");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not sign in.");
+      const apiErr = err instanceof ApiError ? err : null;
+      setError(apiErr ? apiErr.message : "Could not sign in.");
+      setNeedsVerification(Boolean(apiErr && apiErr.code === "EMAIL_NOT_VERIFIED"));
     } finally {
       setLoading(false);
     }
@@ -182,7 +186,7 @@ export default function LoginPage() {
           <form onSubmit={submit} className="space-y-5" noValidate>
             <div>
               <label htmlFor="username" className="mb-1.5 block text-xs font-semibold text-charcoal/75">
-                Username
+                Email or username
               </label>
               <div className="relative">
                 <UserIcon
@@ -198,7 +202,7 @@ export default function LoginPage() {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   autoComplete="username"
-                  placeholder="demo"
+                  placeholder="you@example.com or demo"
                   aria-invalid={error ? true : undefined}
                   disabled={loading}
                   required
@@ -248,7 +252,17 @@ export default function LoginPage() {
                 className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-xs font-medium leading-relaxed text-red-700"
               >
                 <CircleAlert size={15} className="mt-0.5 shrink-0" aria-hidden />
-                <span>{error}</span>
+                <div className="min-w-0">
+                  <span>{error}</span>
+                  {needsVerification && (
+                    <Link
+                      href="/verify-email"
+                      className="mt-1.5 inline-flex items-center gap-1 font-semibold text-forest-700 underline underline-offset-2 transition hover:text-forest-500"
+                    >
+                      Verify your email <ArrowRight size={12} aria-hidden />
+                    </Link>
+                  )}
+                </div>
               </div>
             )}
 

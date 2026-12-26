@@ -164,12 +164,30 @@ See [.env.example](.env.example). Summary:
 | `JWT_EXPIRE_MINUTES` | no | `10080` | Token lifetime |
 | `GEMINI_API_KEY` | for AI agent | *(empty)* | Gemini API key (https://aistudio.google.com/apikey) |
 | `GEMINI_MODEL` | no | `gemini-3.5-flash` | Gemini model name |
+| `GROQ_API_KEY` | no | *(empty)* | Fallback key, used only when Gemini hits 429/quota/rate-limit/timeout/service-unavailable errors |
+| `GROQ_MODEL` | no | `openai/gpt-oss-20b` | Groq model name (currently supported, free-tier, tool-use capable) |
+| `GROQ_BASE_URL` | no | `https://api.groq.com/openai/v1` | Groq OpenAI-compatible API base URL |
+| `GROQ_TIMEOUT_MS` | no | `45000` | Per-request Groq timeout (milliseconds) |
 | `MCP_BASE_URL` | prod | request URL | Public backend URL the agent uses to reach `/mcp` |
 | `ENFORCE_OPEN_HOURS` | no | `true` | Enforce operating hours in IST |
 | `CONFIRMATION_TTL_SECONDS` | no | `600` | Confirmation ID lifetime |
 | `ORDER_STAGE_SECONDS` | no | `6` | Seconds between simulator stages |
 | `ORDER_SIMULATOR_ENABLED` | no | `true` | Start background simulator |
 | `HARD_BUDGET_LIMIT` | no | `2000` | Explicit confirmation threshold (₹) |
+| `EVAL_TOKEN_ENABLED` | no | auto (on in dev, off in prod) | Enable `POST /api/eval/token` explicitly |
+| `EVAL_INTERNAL_KEY` | if eval enabled in prod | *(empty)* | 32+ char key required in `X-Eval-Key` when set |
+| `SMTP_HOST` | for email OTP | *(empty)* | SMTP server host for verification emails |
+| `SMTP_PORT` | no | `587` | SMTP server port |
+| `SMTP_USERNAME` | for email OTP | *(empty)* | SMTP login username |
+| `SMTP_PASSWORD` | for email OTP | *(empty)* | SMTP login password (never commit) |
+| `SMTP_FROM_EMAIL` | for email OTP | *(empty)* | Sender address for OTP emails |
+| `SMTP_FROM_NAME` | no | `Twiggy Genie` | Sender display name |
+| `SMTP_USE_TLS` | no | `true` | Use STARTTLS for SMTP |
+| `OTP_HMAC_SECRET` | no | falls back to `JWT_SECRET` | Dedicated HMAC key for OTP hashes (32+ chars in production) |
+| `OTP_EXPIRY_MINUTES` | no | `5` | Email OTP lifetime |
+| `OTP_MAX_ATTEMPTS` | no | `5` | Incorrect OTP attempts before invalidation |
+| `OTP_RESEND_COOLDOWN_SECONDS` | no | `60` | Seconds between OTP resends |
+| `OTP_MAX_RESENDS_PER_HOUR` | no | `5` | Maximum OTP sends per account per hour |
 | `CORS_ORIGINS` | no | `*` | Comma-separated allowed origins |
 | `DATA_DIR` | Docker | `./data` | Dataset location (Dockerfile sets `/data`) |
 | `BACKEND_URL` | frontend | `http://127.0.0.1:8000` | Rewrite target for `/api/*` |
@@ -181,7 +199,7 @@ See [.env.example](.env.example). Summary:
 
 ## 7. API documentation (REST)
 
-All endpoints under `/api` except `/api/auth/*`, `/api/eval/token`, `/api/config`, `/api/health` require `Authorization: Bearer <token>`. Errors use `{"detail": {"code": "...", "message": "..."}}` (or a string for simple validation errors).
+All endpoints under `/api` except `/api/auth/*`, `/api/config`, `/api/health` require `Authorization: Bearer <token>`. `POST /api/eval/token` is enabled only outside production by default; when `EVAL_INTERNAL_KEY` is set it also requires the `X-Eval-Key` header. Errors use `{"detail": {"code": "...", "message": "..."}}` (or a string for simple validation errors).
 
 ### Auth & profile
 | Method | Path | Description |
@@ -190,7 +208,7 @@ All endpoints under `/api` except `/api/auth/*`, `/api/eval/token`, `/api/config
 | POST | `/api/auth/login` | `{username, password}` → `{token, user}` |
 | GET | `/api/profile` | Current user profile |
 | PUT | `/api/profile` | Update name, diet, allergens, city, budget, address |
-| POST | `/api/eval/token` | `{diet, allergens, city, budget?}` → `{"token": "..."}` — creates a fresh user (diets: `veg`, `jain`, `eggetarian`, `nonveg`) |
+| POST | `/api/eval/token` | `{diet, allergens, city, budget?}` → `{"token": "..."}` — creates a fresh verified eval user; disabled in production unless explicitly enabled with `EVAL_INTERNAL_KEY` |
 
 ### Restaurants & dishes
 | Method | Path | Query / description |

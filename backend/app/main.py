@@ -25,6 +25,7 @@ logger = logging.getLogger("twiggy.main")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    settings.validate_production_secrets()
     init_db()
     db = SessionLocal()
     try:

@@ -17,6 +17,7 @@ os.environ["JWT_SECRET"] = "test-secret"
 os.environ["ENFORCE_OPEN_HOURS"] = "true"
 os.environ["ORDER_STAGE_SECONDS"] = "0"
 os.environ["GEMINI_API_KEY"] = ""
+os.environ["GROQ_API_KEY"] = ""
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

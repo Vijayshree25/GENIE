@@ -18,7 +18,6 @@ import {
   Sparkles,
   Square,
   UtensilsCrossed,
-  Wrench,
 } from "lucide-react";
 import CartPanel from "@/components/CartPanel";
 import Sidebar from "@/components/Sidebar";
@@ -55,7 +54,31 @@ const TOOL_LABEL_FALLBACK: Record<string, string> = {
   cancel_order: "Cancelling your order...",
 };
 
+const ACTIVITY_LABELS: Record<string, string> = {
+  search_restaurants: "Finding restaurants",
+  get_menu: "Loading menu",
+  add_to_cart: "Updating your cart",
+  view_cart: "Checking your cart",
+  preview_order: "Preparing your order",
+  place_order: "Placing your order",
+  track_order: "Tracking your order",
+  cancel_order: "Cancelling your order",
+};
+
+function currentActivity(traces: ToolTrace[]): { label: string; active: boolean } {
+  for (let i = traces.length - 1; i >= 0; i--) {
+    const trace = traces[i];
+    if (trace.phase === "start") {
+      return { label: ACTIVITY_LABELS[trace.tool] || "Preparing your results", active: true };
+    }
+  }
+  return { label: "Preparing your results", active: false };
+}
+
 const CONV_KEY = "twiggy_conversations";
+// Bump when server-side restaurant/menu data changes so old cached cards are
+// never shown as if they were current results.
+const CONV_SCHEMA_VERSION = 2;
 
 function newId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -79,6 +102,7 @@ export default function HomePage() {
   const [streaming, setStreaming] = useState(false);
   const [cart, setCart] = useState<Cart | null>(null);
   const [bannerError, setBannerError] = useState<string | null>(null);
+  const [cartNotice, setCartNotice] = useState<string | null>(null);
   const [geminiReady, setGeminiReady] = useState<boolean | null>(null);
   const [busyDish, setBusyDish] = useState<string | null>(null);
   const [showSidebar, setShowSidebar] = useState(false);
@@ -90,6 +114,12 @@ export default function HomePage() {
   const pendingTokenRef = useRef<{ id: string; text: string } | null>(null);
   const flushHandleRef = useRef<number | null>(null);
   const lastScrollRef = useRef(0);
+
+  useEffect(() => {
+    if (!cartNotice) return;
+    const handle = window.setTimeout(() => setCartNotice(null), 3500);
+    return () => window.clearTimeout(handle);
+  }, [cartNotice]);
 
   const refreshCart = useCallback(async () => {
     try {
@@ -112,11 +142,23 @@ export default function HomePage() {
     setUser(auth.user());
     try {
       const raw = window.localStorage.getItem(CONV_KEY);
-      const saved: Conversation[] = raw ? JSON.parse(raw) : [];
-      if (Array.isArray(saved) && saved.length) {
-        setConversations(saved);
-        setActiveId(saved[0].id);
-        setMessages(saved[0].messages || []);
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (
+        parsed &&
+        !Array.isArray(parsed) &&
+        parsed.version === CONV_SCHEMA_VERSION &&
+        Array.isArray(parsed.conversations)
+      ) {
+        const saved: Conversation[] = parsed.conversations;
+        if (saved.length) {
+          setConversations(saved);
+          setActiveId(saved[0].id);
+          setMessages(saved[0].messages || []);
+        }
+      } else if (parsed) {
+        // Legacy cache may contain restaurant/menu cards from before a data
+        // correction. Drop it so the UI reloads live results.
+        window.localStorage.removeItem(CONV_KEY);
       }
     } catch {
       /* ignore corrupt local history */
@@ -125,6 +167,9 @@ export default function HomePage() {
       .then((d) => {
         setUser(d.user);
         auth.saveUser(d.user);
+        if (d.user.onboarding_completed === false) {
+          router.replace("/onboarding");
+        }
       })
       .catch((e) => {
         if (e instanceof ApiError && e.status === 401) {
@@ -159,7 +204,10 @@ export default function HomePage() {
           ? prev.map((c) => (c.id === activeId ? { ...c, messages, title, updatedAt: Date.now() } : c))
           : [{ id: activeId, title, messages, updatedAt: Date.now() }, ...prev];
         try {
-          window.localStorage.setItem(CONV_KEY, JSON.stringify(next.slice(0, 30)));
+          window.localStorage.setItem(
+            CONV_KEY,
+            JSON.stringify({ version: CONV_SCHEMA_VERSION, conversations: next.slice(0, 30) }),
+          );
         } catch {
           /* storage may be full or unavailable */
         }
@@ -211,7 +259,11 @@ export default function HomePage() {
       }
       // Any non-token event must see the text that arrived before it.
       flushTokens();
-      if (event === "notice") {
+      if (event === "done") {
+        // The request succeeded: clear any temporary slow-service warning so a
+        // finished answer never keeps showing a stale "still working" state.
+        updateAssistant(assistantId, (m) => ({ ...m, notice: null }));
+      } else if (event === "notice") {
         updateAssistant(assistantId, (m) => ({ ...m, notice: String(data.message || "") }));
       } else if (event === "trace") {
         updateAssistant(assistantId, (m) => {
@@ -247,7 +299,7 @@ export default function HomePage() {
         }
       } else if (event === "error") {
         const text = String(data.message || "The agent ran into an error.");
-        updateAssistant(assistantId, (m) => ({ ...m, error: text }));
+        updateAssistant(assistantId, (m) => ({ ...m, error: text, notice: null }));
       }
     },
     [flushTokens, queueToken, refreshCart, updateAssistant],
@@ -307,7 +359,7 @@ export default function HomePage() {
         } else {
           failure = "Something went wrong while streaming the response.";
         }
-        updateAssistant(assistantMessage.id, (m) => ({ ...m, error: failure }));
+        updateAssistant(assistantMessage.id, (m) => ({ ...m, error: failure, notice: null }));
       } finally {
         // Always render whatever text we buffered before the stream ended.
         flushTokens();
@@ -379,6 +431,7 @@ export default function HomePage() {
       });
       setCart(data.cart);
       setShowCart(true);
+      setCartNotice(data.message || `${dish.name} added to your cart.`);
     } catch (e) {
       setBannerError(e instanceof Error ? e.message : "Could not add that dish.");
     } finally {
@@ -510,6 +563,14 @@ export default function HomePage() {
         {/* Composer */}
         <div className="border-t border-ink/[0.06] bg-white/85 px-3 py-3 backdrop-blur sm:px-6">
           <div className="mx-auto max-w-3xl">
+            {cartNotice && (
+              <div
+                role="status"
+                className="mb-2 flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 px-3 py-2 text-xs font-medium text-green-800"
+              >
+                <CheckCircle2 size={14} className="shrink-0" /> {cartNotice}
+              </div>
+            )}
             {bannerError && (
               <div className="mb-2 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
                 <CircleAlert size={14} className="mt-0.5 shrink-0" /> {bannerError}
@@ -608,7 +669,8 @@ function MessageBubbleImpl({
   }
 
   const traces = message.traces || [];
-  const waiting = streaming && !message.content && !message.error;
+  const activity = currentActivity(traces);
+  const showActivity = streaming && !message.error && (activity.active || !message.content.trim());
   const hasConfirmation = Boolean(message.confirmation) && !message.order;
 
   return (
@@ -617,38 +679,22 @@ function MessageBubbleImpl({
         <Sparkles size={15} />
       </span>
       <div className="min-w-0 flex-1 space-y-3">
-        {traces.length > 0 && (
-          <div className="rounded-2xl border border-ink/[0.06] bg-white/80 px-3 py-2">
-            <p className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink/40">
-              <Wrench size={11} /> Agent activity
-            </p>
-            <ul className="space-y-1">
-              {traces.map((t, i) => (
-                <li key={i} className="flex items-start gap-2 text-[11px] leading-snug">
-                  {t.phase === "start" ? (
-                    <Loader2 size={12} className="mt-0.5 shrink-0 animate-spin text-coral-500" />
-                  ) : t.ok ? (
-                    <CheckCircle2 size={12} className="mt-0.5 shrink-0 text-green-600" />
-                  ) : (
-                    <CircleAlert size={12} className="mt-0.5 shrink-0 text-amber-600" />
-                  )}
-                  <span className={t.phase === "end" && t.ok === false ? "text-amber-700" : "text-ink/65"}>
-                    {t.label}
-                    {t.phase === "end" && t.ok === false && t.detail ? (
-                      <span className="block text-[10px] text-ink/45">Guardrail: {t.detail}</span>
-                    ) : null}
-                  </span>
-                </li>
-              ))}
-            </ul>
+        {showActivity && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="inline-flex items-center gap-2 rounded-full border border-brand-200/70 bg-white px-3 py-1.5 text-xs font-medium text-ink/70 shadow-sm animate-fade-up"
+          >
+            <Loader2 size={13} className="shrink-0 animate-spin text-coral-500" />
+            <span>{activity.label}</span>
           </div>
         )}
 
         {message.notice && (
-          <p className="flex items-start gap-1.5 text-[11px] leading-snug text-amber-700">
-            <Loader2 size={11} className="mt-0.5 shrink-0 animate-spin" />
+          <div className="inline-flex items-start gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] leading-snug text-amber-800">
+            <Clock size={12} className="mt-0.5 shrink-0" />
             <span>{message.notice}</span>
-          </p>
+          </div>
         )}
 
         {message.content && (
@@ -670,14 +716,6 @@ function MessageBubbleImpl({
           </p>
         )}
 
-        {waiting && (
-          <div className="flex items-center gap-1.5 py-1 text-ink/40">
-            <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-coral-500" />
-            <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-coral-500 [animation-delay:0.2s]" />
-            <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-coral-500 [animation-delay:0.4s]" />
-          </div>
-        )}
-
         {message.restaurants && message.restaurants.length > 0 && (
           <div className="grid gap-2.5 sm:grid-cols-2">
             {message.restaurants.slice(0, 6).map((r) => (
@@ -697,11 +735,11 @@ function MessageBubbleImpl({
                 </p>
               </div>
               <span className="pill shrink-0 bg-brand-50 text-brand-700">
-                <ShieldCheck size={11} /> Safety checked
+                <ShieldCheck size={11} /> Filtered for your profile
               </span>
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
-              {message.menu.dishes.slice(0, 8).map((d) => (
+              {message.menu.dishes.slice(0, 12).map((d) => (
                 <DishCard key={d.id} dish={d} onAdd={onAddDish} busy={busyDish === d.id} />
               ))}
             </div>
@@ -748,9 +786,6 @@ function MessageBubbleImpl({
               <button onClick={() => onConfirm(message.confirmation as Confirmation)} disabled={streaming} className="btn-primary">
                 <CheckCircle2 size={15} /> Confirm &amp; place order
               </button>
-              <button onClick={() => onConfirm(message.confirmation as Confirmation)} disabled={streaming} className="btn-primary">
-  <CheckCircle2 size={15} /> Confirm &amp; place order
-</button>
             </div>
           </div>
         )}

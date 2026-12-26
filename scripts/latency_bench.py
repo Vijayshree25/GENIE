@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import statistics
 import time
 
@@ -32,9 +33,14 @@ PROBES = [
 
 
 def make_token(client: httpx.Client, base: str) -> str:
+    headers = {}
+    eval_key = os.environ.get("EVAL_INTERNAL_KEY")
+    if eval_key:
+        headers["X-Eval-Key"] = eval_key
     response = client.post(
         f"{base}/api/eval/token",
         json={"diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 500},
+        headers=headers,
     )
     response.raise_for_status()
     return response.json()["token"]

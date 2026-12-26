@@ -50,6 +50,9 @@ def http_json(method: str, url: str, payload: dict | None = None, token: str | N
     import httpx
 
     headers = {"Authorization": f"Bearer {token}"} if token else {}
+    eval_key = os.environ.get("EVAL_INTERNAL_KEY")
+    if eval_key:
+        headers["X-Eval-Key"] = eval_key
     with httpx.Client(timeout=timeout) as client:
         res = client.request(method, url, json=payload, headers=headers)
         return res.status_code, res.json()

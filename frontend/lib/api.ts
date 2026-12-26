@@ -3,12 +3,20 @@ export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "";
 export interface User {
   id: number;
   username: string;
+  email?: string | null;
+  is_verified?: boolean;
   name: string;
   diet: string;
+  food_preference?: string;
   allergens: string[];
+  other_allergies?: string;
+  dietary_preferences?: string[];
+  other_dietary_preference?: string;
   city: string;
+  area?: string;
   budget: number;
   address: string;
+  onboarding_completed?: boolean;
   is_eval?: boolean;
 }
 
@@ -397,4 +405,5 @@ export const DIETS = [
   { value: "jain", label: "Jain" },
   { value: "eggetarian", label: "Eggetarian" },
   { value: "nonveg", label: "Non-vegetarian" },
+  { value: "vegan", label: "Vegan" },
 ];

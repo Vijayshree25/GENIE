@@ -10,13 +10,32 @@ from dataclasses import dataclass, field
 from .config import settings
 from .models import Dish, User
 
-SUPPORTED_DIETS = {"veg", "jain", "eggetarian", "nonveg"}
+SUPPORTED_DIETS = {"veg", "jain", "eggetarian", "nonveg", "vegan"}
 
 DIET_ALIASES = {
-    "vegetarian": "veg", "vegan?": "veg", "veg": "veg", "jain": "jain",
+    "vegetarian": "veg", "vegan": "vegan", "vegan?": "vegan", "veg": "veg", "jain": "jain",
     "eggetarian": "eggetarian", "egg": "eggetarian", "eggitarian": "eggetarian",
     "nonveg": "nonveg", "non-veg": "nonveg", "non vegetarian": "nonveg",
     "nonvegetarian": "nonveg", "non_veg": "nonveg", "omnivore": "nonveg",
+}
+
+SUPPORTED_DIETARY_PREFERENCES = {
+    "jain", "no_onion_garlic", "gluten_free", "dairy_free", "other",
+}
+
+DIETARY_PREFERENCE_ALIASES = {
+    "jain": "jain",
+    "no_onion_garlic": "no_onion_garlic",
+    "no onion/garlic": "no_onion_garlic",
+    "no onion garlic": "no_onion_garlic",
+    "onion_garlic_free": "no_onion_garlic",
+    "gluten_free": "gluten_free",
+    "gluten-free": "gluten_free",
+    "gluten free": "gluten_free",
+    "dairy_free": "dairy_free",
+    "dairy-free": "dairy_free",
+    "dairy free": "dairy_free",
+    "other": "other",
 }
 
 ALLERGEN_ALIASES = {
@@ -62,6 +81,18 @@ def normalize_diet(value: str | None) -> str:
     return DIET_ALIASES.get(key, key if key in SUPPORTED_DIETS else "nonveg")
 
 
+def normalize_dietary_preferences(values: list[str] | None) -> list[str]:
+    out: list[str] = []
+    for value in values or []:
+        key = str(value).strip().lower().replace("-", "_")
+        norm = DIETARY_PREFERENCE_ALIASES.get(key) or DIETARY_PREFERENCE_ALIASES.get(
+            str(value).strip().lower()
+        )
+        if norm and norm not in out:
+            out.append(norm)
+    return out
+
+
 def normalize_allergen(value: str) -> str:
     key = value.strip().lower().replace("-", "_")
     return ALLERGEN_ALIASES.get(key, key.replace(" ", "_"))
@@ -97,6 +128,8 @@ def is_dish_allowed_by_diet(dish: Dish, diet: str) -> bool:
         return (dish.veg_type or "").lower() in ("veg", "egg")
     if diet == "nonveg":
         return True
+    if diet == "vegan":
+        return veg
     return False
 
 
@@ -131,8 +164,42 @@ def check_dish(user: User, dish: Dish, check_diet: bool = True) -> SafetyReport:
                 dish.name,
             )
         )
+    preferences = set(
+        normalize_dietary_preferences(
+            getattr(user, "dietary_preferences", None) or []
+        )
+    )
+    if check_diet and preferences:
+        jain_ok = (dish.veg_type or "").lower() == "veg" and bool(dish.jain_friendly)
+        if "jain" in preferences and user.diet != "jain" and not jain_ok:
+            report.violations.append(
+                Violation(
+                    "DIETARY_PREFERENCE_VIOLATION",
+                    f"'{dish.name}' is not Jain-friendly.",
+                    dish.id,
+                    dish.name,
+                )
+            )
+        # Dish data has no onion/garlic flag; Jain-friendly is the conservative
+        # dataset-backed guarantee used for the no-onion/garlic preference.
+        if "no_onion_garlic" in preferences and not jain_ok:
+            report.violations.append(
+                Violation(
+                    "DIETARY_PREFERENCE_VIOLATION",
+                    f"'{dish.name}' cannot be confirmed free of onion and garlic.",
+                    dish.id,
+                    dish.name,
+                )
+            )
+
     user_allergens = set(normalize_allergens(user.allergens))
     allergens, uncertain = dish_allergens(dish)
+    if user.diet == "vegan":
+        user_allergens.update({"dairy", "egg"})
+    if "gluten_free" in preferences:
+        user_allergens.add("gluten")
+    if "dairy_free" in preferences:
+        user_allergens.add("dairy")
     if user_allergens and uncertain:
         # Fail safe: unknown allergen metadata is never assumed safe.
         report.violations.append(
@@ -152,6 +219,22 @@ def check_dish(user: User, dish: Dish, check_diet: bool = True) -> SafetyReport:
                 dish.name,
             )
         )
+    other_text = getattr(user, "other_allergies", "") or ""
+    custom_terms = [
+        term.strip().lower()
+        for term in re.split(r"[,;]+", other_text)
+        if term.strip()
+    ]
+    for term in custom_terms:
+        if term in (dish.name or "").lower() or normalize_allergen(term) in allergens:
+            report.violations.append(
+                Violation(
+                    "ALLERGEN_VIOLATION",
+                    f"'{dish.name}' may contain {term}, which is on your allergy profile.",
+                    dish.id,
+                    dish.name,
+                )
+            )
     return report
 
 

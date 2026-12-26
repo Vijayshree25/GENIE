@@ -6,23 +6,69 @@ import uuid
 from conftest import auth, eval_user, user_for_token
 
 
-def test_register_login_profile_and_duplicate(client):
+def test_register_login_profile_and_duplicate(client, monkeypatch):
+    from app import email_service
+    from app.database import SessionLocal
+    from app.models import User
+    from sqlalchemy import func, select
+
+    sent = []
+    monkeypatch.setattr(
+        email_service,
+        "send_otp_email",
+        lambda to_email, otp, name="": sent.append((to_email, otp)),
+    )
     name = f"foodie_{uuid.uuid4().hex[:6]}"
+    email = f"{name}@example.com"
     res = client.post("/api/auth/register", json={
-        "username": name, "password": "secret123", "city": "mumbai", "diet": "veg",
-        "allergens": ["peanuts"], "budget": 450, "address": "Bandra, Mumbai",
+        "username": name, "email": email, "password": "S3curePass!",
+        "city": "mumbai", "diet": "veg", "allergens": ["peanuts"],
+        "budget": 450, "address": "Bandra, Mumbai",
     })
     assert res.status_code == 201
     data = res.json()
-    assert data["user"]["city"] == "Mumbai"
-    assert data["user"]["diet"] == "veg"
-    assert data["user"]["allergens"] == ["peanut"]
-    token = data["token"]
+    assert data["requires_verification"] is True
+    assert data["email"] == email
+    assert "token" not in data and "user" not in data
+    assert sent and sent[-1][0] == email and len(sent[-1][1]) == 6
 
-    assert client.post("/api/auth/register", json={"username": name, "password": "secret123"}).status_code == 409
-    assert client.post("/api/auth/login", json={"username": name, "password": "wrong"}).status_code == 401
-    login = client.post("/api/auth/login", json={"username": name, "password": "secret123"})
+    unverified = client.post("/api/auth/login", json={"username": name, "password": "S3curePass!"})
+    assert unverified.status_code == 403
+    assert "verify your email" in unverified.json()["detail"]["message"].lower()
+
+    verified = client.post("/api/auth/verify-otp", json={"email": email, "otp": sent[-1][1]})
+    assert verified.status_code == 200
+
+    db = SessionLocal()
+    try:
+        count_before = db.scalar(select(func.count()).select_from(User))
+    finally:
+        db.close()
+
+    # Duplicate username is rejected; duplicate email returns the same generic
+    # success shape as a fresh registration (no email enumeration, no new mail).
+    assert client.post("/api/auth/register", json={
+        "username": name, "email": f"other_{email}", "password": "S3curePass!"
+    }).status_code == 409
+    dup_email = client.post("/api/auth/register", json={
+        "username": f"other_{name}", "email": email, "password": "S3curePass!"
+    })
+    assert dup_email.status_code == 201
+    assert dup_email.json() == data
+    assert len(sent) == 1
+    db = SessionLocal()
+    try:
+        assert db.scalar(select(func.count()).select_from(User)) == count_before
+    finally:
+        db.close()
+
+    assert client.post("/api/auth/login", json={"username": name, "password": "wrongpass"}).status_code == 401
+    login = client.post("/api/auth/login", json={"username": name, "password": "S3curePass!"})
     assert login.status_code == 200 and login.json()["token"]
+    assert login.json()["user"]["city"] == "Mumbai"
+    assert login.json()["user"]["diet"] == "veg"
+    assert login.json()["user"]["allergens"] == ["peanut"]
+    token = login.json()["token"]
 
     profile = client.get("/api/profile", headers=auth(token))
     assert profile.status_code == 200

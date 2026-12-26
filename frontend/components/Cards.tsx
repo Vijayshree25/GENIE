@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Clock, Flame, MapPin, Plus, Star, ShieldAlert, Leaf, Egg, Drumstick } from "lucide-react";
+import { AlertTriangle, Clock, Flame, MapPin, Plus, Star, ShieldAlert, ShieldCheck, Leaf, Egg, Drumstick } from "lucide-react";
 import type { Dish, Restaurant } from "@/lib/api";
 import { money } from "@/lib/api";
 
@@ -100,9 +100,19 @@ export function DishCard({
           <span className="inline-flex items-center gap-1"><Star size={11} className="fill-current text-amber-500" />{dish.rating.toFixed(1)}</span>
           <span className="inline-flex items-center gap-1"><Clock size={11} />{dish.prep_minutes} min prep</span>
           <SpiceDots level={dish.spice_level} />
-          {dish.allergens.length > 0 && (
-            <span className="inline-flex items-center gap-1 text-amber-700">
-              <AlertTriangle size={11} /> {dish.allergens.join(", ")}
+          {dish.allergens.length > 0 ? (
+            <span
+              className="inline-flex items-center gap-1 text-amber-700"
+              title="Allergens recorded for this dish in the restaurant data"
+            >
+              <AlertTriangle size={11} /> Contains: {dish.allergens.join(", ")}
+            </span>
+          ) : (
+            <span
+              className="inline-flex items-center gap-1 text-ink/40"
+              title="No allergens are listed for this dish"
+            >
+              <ShieldCheck size={11} /> No allergens listed
             </span>
           )}
         </div>

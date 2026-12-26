@@ -46,13 +46,22 @@ def seed_database(session: Session) -> dict:
     restaurants = load_restaurants()
     dishes = load_dishes()
 
-    existing_restaurants = session.scalar(select(func.count()).select_from(Restaurant)) or 0
-    if existing_restaurants != len(restaurants):
-        existing_ids = set(session.scalars(select(Restaurant.id)))
-        for r in restaurants:
-            if r["id"] not in existing_ids:
-                session.add(Restaurant(**r))
-        session.flush()
+    # Keep existing rows aligned with the dataset (e.g. corrected restaurant
+    # names/categories) instead of only inserting missing ones.
+    restaurant_fields = (
+        "name", "city", "cuisine", "description", "lat", "lng",
+        "rating", "open_hours", "is_open", "price_band",
+    )
+    existing = {row.id: row for row in session.scalars(select(Restaurant))}
+    for data in restaurants:
+        row = existing.get(data["id"])
+        if row is None:
+            session.add(Restaurant(**data))
+        else:
+            for field in restaurant_fields:
+                if field in data:
+                    setattr(row, field, data[field])
+    session.flush()
 
     existing_dishes = session.scalar(select(func.count()).select_from(Dish)) or 0
     if existing_dishes != len(dishes):
@@ -86,9 +95,22 @@ def ensure_demo_user(session: Session) -> User:
             address="MG Road, Bengaluru",
             lat=12.9716,
             lng=77.5946,
+            is_verified=True,
+            food_preference="nonveg",
+            onboarding_completed=True,
         )
         session.add(user)
         session.commit()
+    else:
+        changed = False
+        if not user.is_verified:
+            user.is_verified = True
+            changed = True
+        if not user.onboarding_completed:
+            user.onboarding_completed = True
+            changed = True
+        if changed:
+            session.commit()
     return user
 
 
